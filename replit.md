@@ -37,12 +37,13 @@ A registration fraud screening tool that scores incoming registrations (0–100 
 - Fraud scoring is a pure in-process function (`fraudScore.ts`) — no external AI/ML service needed; rules-based with signals for: disposable email, role-based email, suspicious name, invalid/repeated phone, generic company, domain mismatch, generic job title, short answers, and timestamp anomalies.
 - All API shapes are defined in OpenAPI first; types flow from spec → Zod (server) and React Query hooks (client) via Orval codegen.
 - Submissions are persisted to Postgres so the history and stats pages show real data across sessions.
-- Score thresholds: 0–29 = approve (green), 30–69 = review (amber), 70–100 = reject (red).
+- Score thresholds (6-level): 0–14 = Approve, 15–29 = Likely Approve, 30–49 = Manual Review, 50–64 = Quarantine, 65–84 = Reject, 85–100 = Blacklist.
 
 ## Product
 
-- **Verify Record** (`/`): Fill in name, email, phone, company, job title, and custom Q&A pairs → submit to get a fraud score, decision, explanation, and list of risk signals displayed inline.
-- **History** (`/history`): Table of all past submissions with scores and decisions.
+- **Registration Screening** (`/`): Fill in name, email, phone, company, job title, and free-text Q&A pairs → submit runs fraud analysis and navigates to the Results page.
+- **Results** (`/results`): Dedicated results page — circular score gauge, color-coded 6-level decision badge, plain-English explanation, bullet list of detected risk signals with severity tags, and a decision reference legend.
+- **History** (`/history`): Table of all past submissions with scores and 6-level decision badges.
 - **Intelligence / Stats** (`/stats` or `/intelligence`): Aggregate dashboard — total submissions, decision breakdown, average score, high-risk count.
 
 ## User preferences

@@ -4,6 +4,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Layout } from "@/components/layout";
 import VerifyPage from "@/pages/verify";
+import ResultsPage from "@/pages/results";
 import HistoryPage from "@/pages/history";
 import StatsPage from "@/pages/stats";
 import NotFound from "@/pages/not-found";
@@ -15,6 +16,7 @@ function Router() {
     <Layout>
       <Switch>
         <Route path="/" component={VerifyPage} />
+        <Route path="/results" component={ResultsPage} />
         <Route path="/history" component={HistoryPage} />
         <Route path="/stats" component={StatsPage} />
         <Route component={NotFound} />

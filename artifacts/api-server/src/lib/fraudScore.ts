@@ -11,7 +11,7 @@ interface RiskSignal {
 
 interface FraudAssessment {
   score: number;
-  decision: "approve" | "review" | "reject";
+  decision: "approve" | "likely_approve" | "manual_review" | "quarantine" | "reject" | "blacklist";
   explanation: string;
   signals: RiskSignal[];
 }
@@ -190,22 +190,32 @@ export function assessFraudRisk(input: {
   // Cap score at 100
   score = Math.min(score, 100);
 
-  // Determine decision
-  let decision: "approve" | "review" | "reject";
+  // Determine decision (6-level scale)
+  let decision: "approve" | "likely_approve" | "manual_review" | "quarantine" | "reject" | "blacklist";
   let explanation: string;
 
-  if (score >= 70) {
+  const highSignals = signals.filter(s => s.severity === "high");
+
+  if (score >= 85) {
+    decision = "blacklist";
+    explanation = `This submission has been blacklisted with a critical fraud risk score of ${score}/100. Definitive indicators of fraudulent intent were found: ${highSignals.map(s => s.label).join("; ")}. This registrant should be permanently blocked.`;
+  } else if (score >= 65) {
     decision = "reject";
-    const highSignals = signals.filter(s => s.severity === "high");
-    explanation = `This submission has been rejected due to a high fraud risk score of ${score}/100. ${highSignals.length > 0 ? `Key concerns: ${highSignals.map(s => s.label).join("; ")}.` : "Multiple risk factors were identified."} Manual review is strongly recommended before any further action.`;
+    explanation = `This submission has been rejected with a high fraud risk score of ${score}/100. Strong fraud indicators were detected: ${highSignals.length > 0 ? highSignals.map(s => s.label).join("; ") : `${signals.length} risk signal${signals.length !== 1 ? "s" : ""} identified`}. Do not approve without further investigation.`;
+  } else if (score >= 50) {
+    decision = "quarantine";
+    explanation = `This submission has been quarantined with a risk score of ${score}/100. Multiple suspicious signals suggest a high probability of fraud. Hold and investigate before taking any action.`;
   } else if (score >= 30) {
-    decision = "review";
-    explanation = `This submission requires manual review with a risk score of ${score}/100. ${signals.length > 0 ? `${signals.length} risk signal${signals.length > 1 ? "s were" : " was"} detected.` : ""} While not conclusively fraudulent, the signals warrant closer examination before approval.`;
+    decision = "manual_review";
+    explanation = `This submission requires manual review with a risk score of ${score}/100. ${signals.length > 0 ? `${signals.length} risk signal${signals.length !== 1 ? "s were" : " was"} detected.` : ""} The signals are inconclusive but warrant human verification before approval.`;
+  } else if (score >= 15) {
+    decision = "likely_approve";
+    explanation = `This submission is likely legitimate with a low risk score of ${score}/100. Minor signals were flagged but are not sufficient grounds for rejection. Standard onboarding may proceed with normal monitoring.`;
   } else {
     decision = "approve";
     explanation = score === 0
-      ? `This submission passed all fraud checks with a perfect risk score of 0/100. No suspicious signals were detected.`
-      : `This submission appears legitimate with a low risk score of ${score}/100. ${signals.length > 0 ? `Minor signal${signals.length > 1 ? "s were" : " was"} flagged but are not sufficient grounds for rejection.` : ""}`;
+      ? `This submission passed all fraud checks with a perfect risk score of 0/100. No suspicious signals were detected. Approved for immediate processing.`
+      : `This submission appears legitimate with a minimal risk score of ${score}/100. No meaningful fraud indicators were found.`;
   }
 
   return { score, decision, explanation, signals };

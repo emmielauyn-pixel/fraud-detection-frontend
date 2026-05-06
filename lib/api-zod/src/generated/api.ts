@@ -40,7 +40,14 @@ export const VerifyRegistrationResponse = zod.object({
   score: zod
     .number()
     .describe("Fraud risk score from 0 (clean) to 100 (high risk)"),
-  decision: zod.enum(["approve", "review", "reject"]),
+  decision: zod.enum([
+    "approve",
+    "likely_approve",
+    "manual_review",
+    "quarantine",
+    "reject",
+    "blacklist",
+  ]),
   explanation: zod.string(),
   signals: zod.array(
     zod.object({
@@ -70,7 +77,14 @@ export const ListSubmissionsResponseItem = zod.object({
   ),
   submittedAt: zod.string(),
   score: zod.number(),
-  decision: zod.enum(["approve", "review", "reject"]),
+  decision: zod.enum([
+    "approve",
+    "likely_approve",
+    "manual_review",
+    "quarantine",
+    "reject",
+    "blacklist",
+  ]),
   explanation: zod.string(),
   signals: zod.array(
     zod.object({
@@ -105,7 +119,14 @@ export const GetSubmissionResponse = zod.object({
   ),
   submittedAt: zod.string(),
   score: zod.number(),
-  decision: zod.enum(["approve", "review", "reject"]),
+  decision: zod.enum([
+    "approve",
+    "likely_approve",
+    "manual_review",
+    "quarantine",
+    "reject",
+    "blacklist",
+  ]),
   explanation: zod.string(),
   signals: zod.array(
     zod.object({

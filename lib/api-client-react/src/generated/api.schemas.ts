@@ -49,8 +49,11 @@ export type VerificationResultDecision =
 
 export const VerificationResultDecision = {
   approve: "approve",
-  review: "review",
+  likely_approve: "likely_approve",
+  manual_review: "manual_review",
+  quarantine: "quarantine",
   reject: "reject",
+  blacklist: "blacklist",
 } as const;
 
 export interface VerificationResult {
@@ -66,8 +69,11 @@ export type SubmissionRecordDecision =
 
 export const SubmissionRecordDecision = {
   approve: "approve",
-  review: "review",
+  likely_approve: "likely_approve",
+  manual_review: "manual_review",
+  quarantine: "quarantine",
   reject: "reject",
+  blacklist: "blacklist",
 } as const;
 
 export interface SubmissionRecord {

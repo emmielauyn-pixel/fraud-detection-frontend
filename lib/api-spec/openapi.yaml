@@ -189,7 +189,7 @@ components:
           description: Fraud risk score from 0 (clean) to 100 (high risk)
         decision:
           type: string
-          enum: [approve, review, reject]
+          enum: [approve, likely_approve, manual_review, quarantine, reject, blacklist]
         explanation:
           type: string
         signals:
@@ -227,7 +227,7 @@ components:
           type: integer
         decision:
           type: string
-          enum: [approve, review, reject]
+          enum: [approve, likely_approve, manual_review, quarantine, reject, blacklist]
         explanation:
           type: string
         signals:
