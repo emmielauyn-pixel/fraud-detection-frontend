@@ -3,13 +3,15 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Registration Verifier API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: verification
+    description: Registration fraud verification operations
 paths:
   /healthz:
     get:
@@ -24,6 +26,88 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /verify:
+    post:
+      operationId: verifyRegistration
+      tags: [verification]
+      summary: Verify a registration submission for fraud risk
+      description: Analyzes a registration form submission and returns a fraud risk assessment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegistrationSubmission"
+      responses:
+        "200":
+          description: Verification result with fraud risk score
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VerificationResult"
+        "400":
+          description: Invalid submission data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /submissions:
+    get:
+      operationId: listSubmissions
+      tags: [verification]
+      summary: List all past registration submissions
+      description: Returns all past submissions with their verification results
+      responses:
+        "200":
+          description: List of submissions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SubmissionRecord"
+
+  /submissions/{id}:
+    get:
+      operationId: getSubmission
+      tags: [verification]
+      summary: Get a single submission by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Submission record
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SubmissionRecord"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /stats:
+    get:
+      operationId: getVerificationStats
+      tags: [verification]
+      summary: Get aggregated verification statistics
+      description: Returns summary stats across all submissions (totals, risk distribution, decision breakdown)
+      responses:
+        "200":
+          description: Aggregated statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VerificationStats"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +118,158 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    CustomAnswer:
+      type: object
+      properties:
+        question:
+          type: string
+        answer:
+          type: string
+      required:
+        - question
+        - answer
+
+    RegistrationSubmission:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        company:
+          type: string
+        jobTitle:
+          type: string
+        customAnswers:
+          type: array
+          items:
+            $ref: "#/components/schemas/CustomAnswer"
+        submittedAt:
+          type: string
+          description: ISO 8601 timestamp of when the form was submitted
+      required:
+        - name
+        - email
+        - phone
+        - company
+        - jobTitle
+        - customAnswers
+        - submittedAt
+
+    RiskSignal:
+      type: object
+      properties:
+        code:
+          type: string
+        label:
+          type: string
+        severity:
+          type: string
+          enum: [low, medium, high]
+      required:
+        - code
+        - label
+        - severity
+
+    VerificationResult:
+      type: object
+      properties:
+        score:
+          type: integer
+          description: Fraud risk score from 0 (clean) to 100 (high risk)
+        decision:
+          type: string
+          enum: [approve, review, reject]
+        explanation:
+          type: string
+        signals:
+          type: array
+          items:
+            $ref: "#/components/schemas/RiskSignal"
+      required:
+        - score
+        - decision
+        - explanation
+        - signals
+
+    SubmissionRecord:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        company:
+          type: string
+        jobTitle:
+          type: string
+        customAnswers:
+          type: array
+          items:
+            $ref: "#/components/schemas/CustomAnswer"
+        submittedAt:
+          type: string
+        score:
+          type: integer
+        decision:
+          type: string
+          enum: [approve, review, reject]
+        explanation:
+          type: string
+        signals:
+          type: array
+          items:
+            $ref: "#/components/schemas/RiskSignal"
+        createdAt:
+          type: string
+      required:
+        - id
+        - name
+        - email
+        - phone
+        - company
+        - jobTitle
+        - customAnswers
+        - submittedAt
+        - score
+        - decision
+        - explanation
+        - signals
+        - createdAt
+
+    VerificationStats:
+      type: object
+      properties:
+        total:
+          type: integer
+        approved:
+          type: integer
+        review:
+          type: integer
+        rejected:
+          type: integer
+        averageScore:
+          type: number
+        highRiskCount:
+          type: integer
+      required:
+        - total
+        - approved
+        - review
+        - rejected
+        - averageScore
+        - highRiskCount
