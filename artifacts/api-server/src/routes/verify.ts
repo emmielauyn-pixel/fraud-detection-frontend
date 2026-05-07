@@ -54,6 +54,10 @@ router.get("/submissions", async (req, res): Promise<void> => {
   res.json(ListSubmissionsResponse.parse(rows.map(r => ({
     ...r,
     createdAt: r.createdAt.toISOString(),
+    signals: (r.signals as Array<Record<string, unknown>>).map(s => ({
+      source: "rule",
+      ...s,
+    })),
   }))));
 });
 
@@ -74,7 +78,11 @@ router.get("/submissions/:id", async (req, res): Promise<void> => {
     return;
   }
 
-  res.json(GetSubmissionResponse.parse({ ...row, createdAt: row.createdAt.toISOString() }));
+  res.json(GetSubmissionResponse.parse({
+    ...row,
+    createdAt: row.createdAt.toISOString(),
+    signals: (row.signals as Array<Record<string, unknown>>).map(s => ({ source: "rule", ...s })),
+  }));
 });
 
 router.get("/stats", async (_req, res): Promise<void> => {

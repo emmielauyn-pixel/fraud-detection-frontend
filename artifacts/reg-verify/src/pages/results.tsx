@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
-import { ArrowLeft, ShieldCheck, ShieldAlert, ShieldBan, ShieldEllipsis, ShieldX, AlertTriangle, Cpu, ListChecks } from "lucide-react";
+import { ArrowLeft, ShieldCheck, ShieldAlert, ShieldBan, ShieldEllipsis, ShieldX, AlertTriangle, Cpu, ListChecks, ClipboardList, CircleCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -23,6 +23,15 @@ const SEVERITY_CLASS: Record<string, string> = {
   medium: "bg-orange-400/15 text-orange-400 border-orange-400/30",
   low: "bg-muted/50 text-muted-foreground border-border",
 };
+
+const MANUAL_REVIEW_CHECKLIST = [
+  "Verify identity via government-issued photo ID and cross-check with submitted name.",
+  "Confirm email domain matches the company's official public website.",
+  "Validate phone number via callback, SMS code, or carrier lookup.",
+  "Review free-text answers for coherence, specificity, and authenticity.",
+  "Check submission history for duplicate or related entries from this registrant.",
+  "Validate company registration through public business registry records.",
+];
 
 const SOURCE_CONFIG = {
   rule: {
@@ -146,6 +155,10 @@ export default function ResultsPage() {
   const ruleSignals = result.signals.filter(s => (s.source ?? "rule") === "rule");
   const aiSignals = result.signals.filter(s => s.source === "ai");
 
+  const showManualReviewBanner =
+    (result.score >= 26 && result.score <= 50) ||
+    (aiSignals.length > 0 && result.score >= 26 && result.score < 65);
+
   return (
     <div className="max-w-2xl mx-auto space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
       <div className="flex items-center gap-4">
@@ -205,6 +218,39 @@ export default function ResultsPage() {
           </div>
         </CardContent>
       </Card>
+
+      {/* Manual Review Banner */}
+      {showManualReviewBanner && (
+        <div
+          className="rounded-lg border-2 border-orange-500/40 bg-orange-500/10 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-400"
+          data-testid="banner-manual-review"
+        >
+          <div className="flex items-start gap-3 px-4 py-3 border-b border-orange-500/20 bg-orange-500/15">
+            <ClipboardList className="h-5 w-5 text-orange-400 mt-0.5 shrink-0" />
+            <div>
+              <p className="text-sm font-bold text-orange-300 leading-snug">
+                Cannot determine automatically — human review recommended
+              </p>
+              <p className="text-xs text-orange-400/80 mt-0.5">
+                Confidence is insufficient for an automated pass or fail. A reviewer must inspect this submission before any decision is made.
+              </p>
+            </div>
+          </div>
+          <div className="px-4 py-3 space-y-2">
+            <p className="text-xs font-semibold uppercase tracking-wider text-orange-400/70 mb-2">
+              Verification checklist
+            </p>
+            <ul className="space-y-2">
+              {MANUAL_REVIEW_CHECKLIST.map((item, i) => (
+                <li key={i} className="flex items-start gap-2.5" data-testid={`checklist-item-${i}`}>
+                  <CircleCheck className="h-4 w-4 text-orange-500/50 mt-0.5 shrink-0" />
+                  <span className="text-xs text-orange-200/80 leading-snug">{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      )}
 
       {/* Risk Signals — split by source */}
       <Card className="border-border">
