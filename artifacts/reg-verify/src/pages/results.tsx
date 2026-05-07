@@ -11,7 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { resultStore, type SubmissionInput } from "@/lib/resultStore";
-import { DECISION_CONFIG, type Decision } from "@/lib/decisionConfig";
+import { DECISION_CONFIG, getScoreConfig, type Decision } from "@/lib/decisionConfig";
 import type { VerificationResult, RiskSignal } from "@workspace/api-client-react/src/generated/api.schemas";
 
 const DECISION_ICON: Record<Decision, typeof ShieldCheck> = {
@@ -286,8 +286,8 @@ export default function ResultsPage() {
   if (!result) return null;
 
   const decision = result.decision as Decision;
-  const cfg = DECISION_CONFIG[decision];
-  const Icon = DECISION_ICON[decision];
+  const cfg = DECISION_CONFIG[decision] ?? getScoreConfig(result.score);
+  const Icon = DECISION_ICON[decision] ?? ShieldAlert;
 
   const ruleSignals = result.signals.filter((s: RiskSignal) => (s.source ?? "rule") === "rule");
   const aiSignals = result.signals.filter((s: RiskSignal) => s.source === "ai");

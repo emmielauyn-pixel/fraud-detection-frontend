@@ -99,7 +99,7 @@ export default function HistoryPage() {
                         #{sub.id.toString().padStart(4, "0")}
                       </TableCell>
                       <TableCell className="whitespace-nowrap text-sm">
-                        {format(new Date(sub.submittedAt), "MMM d, yyyy HH:mm")}
+                        {(() => { const d = new Date(sub.submittedAt); return isNaN(d.getTime()) ? sub.submittedAt ?? "—" : format(d, "MMM d, yyyy HH:mm"); })()}
                       </TableCell>
                       <TableCell>
                         <div className="flex flex-wrap items-center gap-1.5">
