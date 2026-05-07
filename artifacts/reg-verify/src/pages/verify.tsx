@@ -1,7 +1,7 @@
 import { useForm, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { ShieldAlert, Loader2, Plus, Trash2 } from "lucide-react";
+import { ShieldAlert, Loader2, Plus, Trash2, Link } from "lucide-react";
 import { useVerifyRegistration, getListSubmissionsQueryKey, getGetVerificationStatsQueryKey } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useLocation } from "wouter";
@@ -19,6 +19,7 @@ const formSchema = z.object({
   phone: z.string().optional(),
   company: z.string().optional(),
   jobTitle: z.string().optional(),
+  profileUrl: z.string().url("Must be a valid URL (e.g. https://linkedin.com/in/…)").optional().or(z.literal("")),
   customAnswers: z.array(z.object({
     question: z.string().min(1, "Question is required"),
     answer: z.string()
@@ -38,6 +39,7 @@ export default function VerifyPage() {
       phone: "",
       company: "",
       jobTitle: "",
+      profileUrl: "",
       customAnswers: [
         { question: "How did you hear about us?", answer: "" },
         { question: "What is your primary reason for registering?", answer: "" }
@@ -58,6 +60,7 @@ export default function VerifyPage() {
       phone: data.phone?.trim() || undefined,
       company: data.company?.trim() || undefined,
       jobTitle: data.jobTitle?.trim() || undefined,
+      profileUrl: data.profileUrl?.trim() || undefined,
       submittedAt: new Date().toISOString()
     };
 
@@ -171,6 +174,24 @@ export default function VerifyPage() {
                     </FormLabel>
                     <FormControl>
                       <Input placeholder="Director of Engineering" data-testid="input-job-title" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="profileUrl"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="flex items-center gap-1.5">
+                      <Link className="h-3.5 w-3.5 text-muted-foreground" />
+                      Profile Link
+                      <span className="text-[10px] font-normal text-muted-foreground border border-border rounded px-1 py-0.5 leading-none">optional</span>
+                    </FormLabel>
+                    <FormControl>
+                      <Input placeholder="https://linkedin.com/in/username" data-testid="input-profile-url" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
