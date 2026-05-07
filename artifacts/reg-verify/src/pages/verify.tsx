@@ -16,9 +16,9 @@ import { resultStore } from "@/lib/resultStore";
 const formSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters"),
   email: z.string().email("Invalid email format"),
-  phone: z.string().min(5, "Phone number required"),
-  company: z.string().min(1, "Company required"),
-  jobTitle: z.string().min(1, "Job title required"),
+  phone: z.string().optional(),
+  company: z.string().optional(),
+  jobTitle: z.string().optional(),
   customAnswers: z.array(z.object({
     question: z.string().min(1, "Question is required"),
     answer: z.string()
@@ -55,6 +55,9 @@ export default function VerifyPage() {
   const onSubmit = (data: z.infer<typeof formSchema>) => {
     const payload = {
       ...data,
+      phone: data.phone?.trim() || undefined,
+      company: data.company?.trim() || undefined,
+      jobTitle: data.jobTitle?.trim() || undefined,
       submittedAt: new Date().toISOString()
     };
 
@@ -85,7 +88,7 @@ export default function VerifyPage() {
       <Card className="border-border">
         <CardHeader>
           <CardTitle className="text-lg tracking-tight">Applicant Details</CardTitle>
-          <CardDescription>All fields are required for accurate risk assessment.</CardDescription>
+          <CardDescription>Name and email are required. Phone, company, and job title are optional — leave blank if not available.</CardDescription>
         </CardHeader>
         <CardContent>
           <Form {...form}>
@@ -125,7 +128,10 @@ export default function VerifyPage() {
                   name="phone"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Phone Number</FormLabel>
+                      <FormLabel className="flex items-center gap-1.5">
+                        Phone Number
+                        <span className="text-[10px] font-normal text-muted-foreground border border-border rounded px-1 py-0.5 leading-none">optional</span>
+                      </FormLabel>
                       <FormControl>
                         <Input placeholder="+1 555 0123" data-testid="input-phone" {...field} />
                       </FormControl>
@@ -138,7 +144,10 @@ export default function VerifyPage() {
                   name="company"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Company</FormLabel>
+                      <FormLabel className="flex items-center gap-1.5">
+                        Company
+                        <span className="text-[10px] font-normal text-muted-foreground border border-border rounded px-1 py-0.5 leading-none">optional</span>
+                      </FormLabel>
                       <FormControl>
                         <Input placeholder="Acme Corp" data-testid="input-company" {...field} />
                       </FormControl>
@@ -153,7 +162,10 @@ export default function VerifyPage() {
                 name="jobTitle"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Job Title</FormLabel>
+                    <FormLabel className="flex items-center gap-1.5">
+                      Job Title
+                      <span className="text-[10px] font-normal text-muted-foreground border border-border rounded px-1 py-0.5 leading-none">optional</span>
+                    </FormLabel>
                     <FormControl>
                       <Input placeholder="Director of Engineering" data-testid="input-job-title" {...field} />
                     </FormControl>

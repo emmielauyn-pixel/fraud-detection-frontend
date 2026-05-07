@@ -146,10 +146,13 @@ components:
           type: string
         phone:
           type: string
+          description: Optional — may be absent if not collected during registration
         company:
           type: string
+          description: Optional — may be absent for individual or freelance registrants
         jobTitle:
           type: string
+          description: Optional — may be absent if not collected during registration
         customAnswers:
           type: array
           items:
@@ -160,9 +163,6 @@ components:
       required:
         - name
         - email
-        - phone
-        - company
-        - jobTitle
         - customAnswers
         - submittedAt
 
@@ -245,9 +245,6 @@ components:
         - id
         - name
         - email
-        - phone
-        - company
-        - jobTitle
         - customAnswers
         - submittedAt
         - score

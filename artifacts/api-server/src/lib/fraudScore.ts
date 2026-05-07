@@ -102,64 +102,38 @@ function isVeryOldTimestamp(submittedAt: string): boolean {
 
 // ── AI-style checks ────────────────────────────────────────────────────────────
 
-/**
- * Detects copy-paste answers: answers are identical to each other or to the
- * question text, suggesting automated or template-based form filling.
- */
 function detectCopyPasteAnswers(answers: CustomAnswer[]): boolean {
   if (answers.length < 2) return false;
   const normalized = answers.map(a => a.answer.trim().toLowerCase());
   const unique = new Set(normalized.filter(a => a.length > 0));
-  // All non-empty answers are identical
   if (unique.size === 1 && normalized.filter(a => a.length > 0).length > 1) return true;
-  // Answer mirrors the question verbatim
   return answers.some(a =>
     a.answer.trim().length > 0 &&
     a.answer.trim().toLowerCase() === a.question.trim().toLowerCase()
   );
 }
 
-/**
- * Detects semantic mismatch: answer text appears entirely unrelated to the
- * question — e.g. a numeric-only or single-character response to an open question.
- */
 function detectAnswerQuestionMismatch(answers: CustomAnswer[]): boolean {
   return answers.some(a => {
     const q = a.question.trim();
     const ans = a.answer.trim();
     if (ans.length === 0 || q.length === 0) return false;
-    // Single character or digit-only answer to a real question
     if (ans.length === 1) return true;
     if (/^\d+$/.test(ans) && ans.length < 4 && q.length > 10) return true;
     return false;
   });
 }
 
-/**
- * Detects uniform low-effort formatting across all text fields — a pattern
- * consistent with bulk bot submissions where all fields are filled minimally
- * and homogeneously (e.g. all single words, all the same length bracket).
- */
 function detectUniformFieldFormatting(input: {
-  name: string; company: string; jobTitle: string; customAnswers: CustomAnswer[];
+  name: string; company?: string | null; jobTitle?: string | null; customAnswers: CustomAnswer[];
 }): boolean {
-  const fieldLengths = [
-    input.name.trim().length,
-    input.company.trim().length,
-    input.jobTitle.trim().length,
-  ];
-  const allShort = fieldLengths.every(l => l > 0 && l <= 6);
-  const allSingleWord = [input.name, input.company, input.jobTitle].every(
-    f => f.trim().split(/\s+/).length === 1
-  );
+  const fields = [input.name, input.company, input.jobTitle].filter((f): f is string => !!f && f.trim().length > 0);
+  if (fields.length < 2) return false;
+  const allShort = fields.every(f => f.trim().length > 0 && f.trim().length <= 6);
+  const allSingleWord = fields.every(f => f.trim().split(/\s+/).length === 1);
   return allShort && allSingleWord;
 }
 
-/**
- * Detects behavioral anomaly: multiple weak-to-medium rule signals
- * co-occurring in a single submission is itself a strong indicator of
- * coordinated or scripted fraud — beyond what any single rule can catch.
- */
 function detectBehavioralAnomaly(ruleSignalCount: number): boolean {
   return ruleSignalCount >= 4;
 }
@@ -167,9 +141,9 @@ function detectBehavioralAnomaly(ruleSignalCount: number): boolean {
 export function assessFraudRisk(input: {
   name: string;
   email: string;
-  phone: string;
-  company: string;
-  jobTitle: string;
+  phone?: string | null;
+  company?: string | null;
+  jobTitle?: string | null;
   customAnswers: CustomAnswer[];
   submittedAt: string;
 }): FraudAssessment {
@@ -196,28 +170,37 @@ export function assessFraudRisk(input: {
     score += 20;
   }
 
-  const digitsOnly = input.phone.replace(/\D/g, "");
-  if (digitsOnly.length < 7) {
-    signals.push({ code: "INVALID_PHONE", label: "Phone number has too few digits", severity: "medium", source: "rule" });
-    score += 15;
-  }
-  if (/^(.)\1+$/.test(digitsOnly) && digitsOnly.length > 4) {
-    signals.push({ code: "REPEATED_PHONE_DIGITS", label: "Phone number consists of repeated digits (e.g. 1111111111)", severity: "high", source: "rule" });
-    score += 25;
-  }
-
-  if (isGenericCompany(input.company)) {
-    signals.push({ code: "GENERIC_COMPANY", label: "Company name appears generic or test-like", severity: "medium", source: "rule" });
-    score += 18;
-  }
-  if (!hasConsistentDomain(input.email, input.company)) {
-    signals.push({ code: "DOMAIN_MISMATCH", label: "Email domain does not appear to match the stated company", severity: "low", source: "rule" });
-    score += 10;
+  if (!input.phone || input.phone.trim().length === 0) {
+    signals.push({ code: "MISSING_PHONE", label: "No phone number provided", severity: "low", source: "rule" });
+    score += 5;
+  } else {
+    const digitsOnly = input.phone.replace(/\D/g, "");
+    if (digitsOnly.length < 7) {
+      signals.push({ code: "INVALID_PHONE", label: "Phone number has too few digits", severity: "medium", source: "rule" });
+      score += 15;
+    }
+    if (/^(.)\1+$/.test(digitsOnly) && digitsOnly.length > 4) {
+      signals.push({ code: "REPEATED_PHONE_DIGITS", label: "Phone number consists of repeated digits (e.g. 1111111111)", severity: "high", source: "rule" });
+      score += 25;
+    }
   }
 
-  if (isGenericJobTitle(input.jobTitle)) {
-    signals.push({ code: "GENERIC_JOB_TITLE", label: "Job title appears generic or placeholder", severity: "low", source: "rule" });
-    score += 8;
+  if (input.company && input.company.trim().length > 0) {
+    if (isGenericCompany(input.company)) {
+      signals.push({ code: "GENERIC_COMPANY", label: "Company name appears generic or test-like", severity: "medium", source: "rule" });
+      score += 18;
+    }
+    if (!hasConsistentDomain(input.email, input.company)) {
+      signals.push({ code: "DOMAIN_MISMATCH", label: "Email domain does not appear to match the stated company", severity: "low", source: "rule" });
+      score += 10;
+    }
+  }
+
+  if (input.jobTitle && input.jobTitle.trim().length > 0) {
+    if (isGenericJobTitle(input.jobTitle)) {
+      signals.push({ code: "GENERIC_JOB_TITLE", label: "Job title appears generic or placeholder", severity: "low", source: "rule" });
+      score += 8;
+    }
   }
 
   if (hasEmptyAnswers(input.customAnswers)) {
@@ -261,7 +244,6 @@ export function assessFraudRisk(input: {
     score += 15;
   }
 
-  // Cap score at 100
   score = Math.min(score, 100);
 
   // ── Decision ─────────────────────────────────────────────────────────────────

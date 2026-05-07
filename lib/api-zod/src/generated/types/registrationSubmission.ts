@@ -10,9 +10,12 @@ import type { CustomAnswer } from "./customAnswer";
 export interface RegistrationSubmission {
   name: string;
   email: string;
-  phone: string;
-  company: string;
-  jobTitle: string;
+  /** Optional — may be absent if not collected during registration */
+  phone?: string;
+  /** Optional — may be absent for individual or freelance registrants */
+  company?: string;
+  /** Optional — may be absent if not collected during registration */
+  jobTitle?: string;
   customAnswers: CustomAnswer[];
   /** ISO 8601 timestamp of when the form was submitted */
   submittedAt: string;

@@ -22,9 +22,20 @@ export const HealthCheckResponse = zod.object({
 export const VerifyRegistrationBody = zod.object({
   name: zod.string(),
   email: zod.string(),
-  phone: zod.string(),
-  company: zod.string(),
-  jobTitle: zod.string(),
+  phone: zod
+    .string()
+    .optional()
+    .describe("Optional — may be absent if not collected during registration"),
+  company: zod
+    .string()
+    .optional()
+    .describe(
+      "Optional — may be absent for individual or freelance registrants",
+    ),
+  jobTitle: zod
+    .string()
+    .optional()
+    .describe("Optional — may be absent if not collected during registration"),
   customAnswers: zod.array(
     zod.object({
       question: zod.string(),
@@ -71,9 +82,9 @@ export const ListSubmissionsResponseItem = zod.object({
   id: zod.number(),
   name: zod.string(),
   email: zod.string(),
-  phone: zod.string(),
-  company: zod.string(),
-  jobTitle: zod.string(),
+  phone: zod.string().optional(),
+  company: zod.string().optional(),
+  jobTitle: zod.string().optional(),
   customAnswers: zod.array(
     zod.object({
       question: zod.string(),
@@ -118,9 +129,9 @@ export const GetSubmissionResponse = zod.object({
   id: zod.number(),
   name: zod.string(),
   email: zod.string(),
-  phone: zod.string(),
-  company: zod.string(),
-  jobTitle: zod.string(),
+  phone: zod.string().optional(),
+  company: zod.string().optional(),
+  jobTitle: zod.string().optional(),
   customAnswers: zod.array(
     zod.object({
       question: zod.string(),

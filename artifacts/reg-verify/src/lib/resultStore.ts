@@ -3,9 +3,9 @@ import type { VerificationResult } from "@workspace/api-client-react/src/generat
 export interface SubmissionInput {
   name: string;
   email: string;
-  phone: string;
-  company: string;
-  jobTitle: string;
+  phone?: string;
+  company?: string;
+  jobTitle?: string;
   customAnswers: Array<{ question: string; answer: string }>;
   submittedAt: string;
 }

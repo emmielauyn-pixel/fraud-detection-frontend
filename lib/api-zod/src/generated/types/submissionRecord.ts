@@ -13,9 +13,9 @@ export interface SubmissionRecord {
   id: number;
   name: string;
   email: string;
-  phone: string;
-  company: string;
-  jobTitle: string;
+  phone?: string;
+  company?: string;
+  jobTitle?: string;
   customAnswers: CustomAnswer[];
   submittedAt: string;
   score: number;
