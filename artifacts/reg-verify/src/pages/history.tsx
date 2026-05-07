@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { useListSubmissions } from "@workspace/api-client-react";
 import { format } from "date-fns";
-import { Loader2, AlertTriangle } from "lucide-react";
+import { Loader2, AlertTriangle, WifiOff } from "lucide-react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -12,7 +12,7 @@ function getEmailDomain(email: string): string {
 }
 
 export default function HistoryPage() {
-  const { data: submissions, isLoading } = useListSubmissions();
+  const { data: submissions, isLoading, isError, error } = useListSubmissions();
 
   const { domainCounts, nameCounts } = useMemo(() => {
     if (!submissions) return { domainCounts: new Map<string, number>(), nameCounts: new Map<string, number>() };
@@ -43,6 +43,20 @@ export default function HistoryPage() {
           {isLoading ? (
             <div className="p-12 flex justify-center" data-testid="loading-history">
               <Loader2 className="h-8 w-8 text-primary animate-spin" />
+            </div>
+          ) : isError ? (
+            <div className="p-12 flex flex-col items-center gap-3 text-center" data-testid="error-history">
+              <WifiOff className="h-8 w-8 text-muted-foreground" />
+              <p className="font-medium text-foreground">
+                {(error instanceof TypeError || (error as { name?: string })?.name === "TypeError")
+                  ? "Backend Unreachable"
+                  : "Failed to Load History"}
+              </p>
+              <p className="text-sm text-muted-foreground max-w-xs">
+                {(error instanceof TypeError || (error as { name?: string })?.name === "TypeError")
+                  ? "Could not connect to the screening service. The backend may be offline or blocking cross-origin requests."
+                  : "An error occurred while fetching submission history. Please refresh the page."}
+              </p>
             </div>
           ) : !submissions || submissions.length === 0 ? (
             <div className="p-12 text-center text-muted-foreground" data-testid="text-empty-history">

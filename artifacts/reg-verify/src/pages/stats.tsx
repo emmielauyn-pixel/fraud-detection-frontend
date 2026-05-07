@@ -1,14 +1,33 @@
 import { useGetVerificationStats } from "@workspace/api-client-react";
-import { Loader2, Activity, ShieldCheck, ShieldAlert, ShieldBan, Users } from "lucide-react";
+import { Loader2, Activity, ShieldCheck, ShieldAlert, ShieldBan, Users, WifiOff } from "lucide-react";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 
 export default function StatsPage() {
-  const { data: stats, isLoading } = useGetVerificationStats();
+  const { data: stats, isLoading, isError, error } = useGetVerificationStats();
 
   if (isLoading) {
     return (
       <div className="flex h-[50vh] items-center justify-center">
         <Loader2 className="h-8 w-8 text-primary animate-spin" />
+      </div>
+    );
+  }
+
+  if (isError) {
+    const isCorsOrNetwork = error instanceof TypeError || (error as { name?: string })?.name === "TypeError";
+    return (
+      <div className="flex h-[50vh] items-center justify-center">
+        <div className="text-center space-y-3 max-w-sm">
+          <WifiOff className="h-10 w-10 text-muted-foreground mx-auto" />
+          <p className="font-medium text-foreground">
+            {isCorsOrNetwork ? "Backend Unreachable" : "Failed to Load Stats"}
+          </p>
+          <p className="text-sm text-muted-foreground">
+            {isCorsOrNetwork
+              ? "Could not connect to the screening service. The backend may be offline or blocking cross-origin requests."
+              : "An error occurred while fetching statistics. Please refresh the page."}
+          </p>
+        </div>
       </div>
     );
   }

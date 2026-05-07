@@ -68,10 +68,13 @@ export default function VerifyPage() {
         queryClient.invalidateQueries({ queryKey: getGetVerificationStatsQueryKey() });
         setLocation("/results");
       },
-      onError: () => {
+      onError: (err) => {
+        const isCorsOrNetwork = err instanceof TypeError || (err as { name?: string })?.name === "TypeError";
         toast({
-          title: "Verification Failed",
-          description: "An error occurred while screening this registration. Please try again.",
+          title: isCorsOrNetwork ? "Backend Unreachable" : "Verification Failed",
+          description: isCorsOrNetwork
+            ? "Could not connect to the screening service. The backend may be offline or blocking cross-origin requests. Please try again later."
+            : "An error occurred while screening this registration. Please try again.",
           variant: "destructive"
         });
       }
