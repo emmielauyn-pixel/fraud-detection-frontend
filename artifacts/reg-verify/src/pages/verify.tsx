@@ -60,7 +60,7 @@ export default function VerifyPage() {
 
     verifyMutation.mutate({ data: payload }, {
       onSuccess: (res) => {
-        resultStore.set(res);
+        resultStore.set(res, payload);
         queryClient.invalidateQueries({ queryKey: getListSubmissionsQueryKey() });
         queryClient.invalidateQueries({ queryKey: getGetVerificationStatsQueryKey() });
         setLocation("/results");
