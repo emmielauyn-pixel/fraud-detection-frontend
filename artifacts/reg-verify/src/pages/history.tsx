@@ -1,19 +1,41 @@
+import { useMemo } from "react";
 import { useListSubmissions } from "@workspace/api-client-react";
 import { format } from "date-fns";
-import { Loader2 } from "lucide-react";
+import { Loader2, AlertTriangle } from "lucide-react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { DECISION_CONFIG, getScoreConfig, type Decision } from "@/lib/decisionConfig";
 
+function getEmailDomain(email: string): string {
+  return email.split("@")[1]?.toLowerCase() ?? "";
+}
+
 export default function HistoryPage() {
   const { data: submissions, isLoading } = useListSubmissions();
+
+  const { domainCounts, nameCounts } = useMemo(() => {
+    if (!submissions) return { domainCounts: new Map<string, number>(), nameCounts: new Map<string, number>() };
+
+    const domainCounts = new Map<string, number>();
+    const nameCounts = new Map<string, number>();
+
+    for (const sub of submissions) {
+      const domain = getEmailDomain(sub.email);
+      if (domain) domainCounts.set(domain, (domainCounts.get(domain) ?? 0) + 1);
+
+      const name = sub.name.trim().toLowerCase();
+      if (name) nameCounts.set(name, (nameCounts.get(name) ?? 0) + 1);
+    }
+
+    return { domainCounts, nameCounts };
+  }, [submissions]);
 
   return (
     <div className="space-y-6">
       <div>
         <h1 className="text-3xl font-bold tracking-tight">Submission History</h1>
-        <p className="text-muted-foreground mt-2">Complete log of all screened registrations.</p>
+        <p className="text-muted-foreground mt-2">Complete log of all screened registrations. Repeated email domains or names are flagged.</p>
       </div>
 
       <Card className="border-border">
@@ -42,10 +64,21 @@ export default function HistoryPage() {
                 {submissions.map((sub) => {
                   const decision = sub.decision as Decision;
                   const cfg = DECISION_CONFIG[decision] ?? getScoreConfig(sub.score);
+                  const domain = getEmailDomain(sub.email);
+                  const name = sub.name.trim().toLowerCase();
+
+                  const isRepeatedDomain = (domainCounts.get(domain) ?? 0) > 1;
+                  const isRepeatedName = (nameCounts.get(name) ?? 0) > 1;
+                  const hasPattern = isRepeatedDomain || isRepeatedName;
+
                   return (
                     <TableRow
                       key={sub.id}
-                      className="border-border hover:bg-muted/30 cursor-pointer transition-colors group"
+                      className={`border-border transition-colors group ${
+                        hasPattern
+                          ? "bg-amber-500/5 hover:bg-amber-500/10"
+                          : "hover:bg-muted/30"
+                      }`}
                       data-testid={`row-submission-${sub.id}`}
                     >
                       <TableCell className="font-mono text-muted-foreground text-xs">
@@ -55,8 +88,44 @@ export default function HistoryPage() {
                         {format(new Date(sub.submittedAt), "MMM d, yyyy HH:mm")}
                       </TableCell>
                       <TableCell>
-                        <div className="font-medium text-foreground group-hover:text-primary transition-colors">{sub.name}</div>
-                        <div className="text-xs text-muted-foreground">{sub.email}</div>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span
+                            className={`font-medium transition-colors group-hover:text-primary ${
+                              isRepeatedName ? "text-amber-400" : "text-foreground"
+                            }`}
+                            data-testid={`text-name-${sub.id}`}
+                          >
+                            {sub.name}
+                          </span>
+                          {isRepeatedName && (
+                            <Badge
+                              variant="outline"
+                              className="text-[9px] font-bold uppercase tracking-wide px-1.5 py-0 bg-amber-500/15 text-amber-400 border-amber-500/30"
+                              data-testid={`badge-pattern-name-${sub.id}`}
+                            >
+                              <AlertTriangle className="h-2.5 w-2.5 mr-1 inline-block" />
+                              Pattern Alert
+                            </Badge>
+                          )}
+                        </div>
+                        <div className="flex flex-wrap items-center gap-1.5 mt-0.5">
+                          <span
+                            className={`text-xs ${isRepeatedDomain ? "text-amber-400" : "text-muted-foreground"}`}
+                            data-testid={`text-email-${sub.id}`}
+                          >
+                            {sub.email}
+                          </span>
+                          {isRepeatedDomain && (
+                            <Badge
+                              variant="outline"
+                              className="text-[9px] font-bold uppercase tracking-wide px-1.5 py-0 bg-amber-500/15 text-amber-400 border-amber-500/30"
+                              data-testid={`badge-pattern-domain-${sub.id}`}
+                            >
+                              <AlertTriangle className="h-2.5 w-2.5 mr-1 inline-block" />
+                              Pattern Alert
+                            </Badge>
+                          )}
+                        </div>
                       </TableCell>
                       <TableCell>
                         <div className="text-sm">{sub.company}</div>
