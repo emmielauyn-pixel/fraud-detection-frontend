@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
-import { ArrowLeft, ShieldCheck, ShieldAlert, ShieldBan, ShieldEllipsis, ShieldX, AlertTriangle } from "lucide-react";
+import { ArrowLeft, ShieldCheck, ShieldAlert, ShieldBan, ShieldEllipsis, ShieldX, AlertTriangle, Cpu, ListChecks } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { resultStore } from "@/lib/resultStore";
 import { DECISION_CONFIG, type Decision } from "@/lib/decisionConfig";
-import type { VerificationResult } from "@workspace/api-client-react/src/generated/api.schemas";
+import type { VerificationResult, RiskSignal } from "@workspace/api-client-react/src/generated/api.schemas";
 
 const DECISION_ICON: Record<Decision, typeof ShieldCheck> = {
   approve: ShieldCheck,
@@ -22,6 +23,106 @@ const SEVERITY_CLASS: Record<string, string> = {
   medium: "bg-orange-400/15 text-orange-400 border-orange-400/30",
   low: "bg-muted/50 text-muted-foreground border-border",
 };
+
+const SOURCE_CONFIG = {
+  rule: {
+    label: "Rule-based check",
+    description: "Triggered by a deterministic pre-screening rule against known fraud patterns.",
+    icon: ListChecks,
+    badgeClass: "bg-sky-500/10 text-sky-400 border-sky-500/25",
+  },
+  ai: {
+    label: "AI model detection",
+    description: "Inferred by the AI model from semantic and behavioral patterns in the submission.",
+    icon: Cpu,
+    badgeClass: "bg-violet-500/10 text-violet-400 border-violet-500/25",
+  },
+};
+
+function SignalItem({ signal, idx }: { signal: RiskSignal; idx: number }) {
+  const source = (signal.source ?? "rule") as "rule" | "ai";
+  const src = SOURCE_CONFIG[source];
+  const SrcIcon = src.icon;
+
+  return (
+    <li
+      className="flex items-start justify-between gap-3 p-3 rounded-md bg-muted/20 border border-border/50 animate-in fade-in slide-in-from-left-2"
+      style={{ animationDelay: `${idx * 70}ms`, animationFillMode: "backwards" }}
+      data-testid={`signal-item-${idx}`}
+    >
+      <div className="space-y-1.5 min-w-0 flex-1">
+        <p className="text-sm font-medium leading-snug">{signal.label}</p>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <p className="text-xs text-muted-foreground font-mono">{signal.code}</p>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Badge
+                variant="outline"
+                className={`text-[9px] font-semibold uppercase tracking-wide px-1.5 py-0 gap-1 cursor-help ${src.badgeClass}`}
+                data-testid={`badge-source-${idx}`}
+              >
+                <SrcIcon className="h-2.5 w-2.5" />
+                {src.label}
+              </Badge>
+            </TooltipTrigger>
+            <TooltipContent side="bottom" className="max-w-[240px] text-xs">
+              {src.description}
+            </TooltipContent>
+          </Tooltip>
+        </div>
+      </div>
+      <Badge
+        variant="outline"
+        className={`shrink-0 text-[10px] uppercase font-bold px-2 py-0.5 ${SEVERITY_CLASS[signal.severity] ?? SEVERITY_CLASS.low}`}
+        data-testid={`badge-severity-${idx}`}
+      >
+        {signal.severity}
+      </Badge>
+    </li>
+  );
+}
+
+function SignalGroup({
+  title,
+  description,
+  icon: Icon,
+  iconClass,
+  signals,
+  startIdx,
+  emptyText,
+}: {
+  title: string;
+  description: string;
+  icon: typeof ListChecks;
+  iconClass: string;
+  signals: RiskSignal[];
+  startIdx: number;
+  emptyText: string;
+}) {
+  return (
+    <div className="space-y-2">
+      <div className="flex items-center gap-2 px-1">
+        <Icon className={`h-4 w-4 ${iconClass}`} />
+        <div>
+          <span className="text-xs font-bold uppercase tracking-wider text-foreground">{title}</span>
+          <span className="text-xs text-muted-foreground ml-2">{description}</span>
+        </div>
+        <Badge variant="outline" className="ml-auto text-xs font-mono">
+          {signals.length}
+        </Badge>
+      </div>
+      {signals.length === 0 ? (
+        <p className="text-xs text-muted-foreground px-1 py-2 italic">{emptyText}</p>
+      ) : (
+        <ul className="space-y-2">
+          {signals.map((signal, i) => (
+            <SignalItem key={signal.code} signal={signal} idx={startIdx + i} />
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
 
 export default function ResultsPage() {
   const [, setLocation] = useLocation();
@@ -42,7 +143,8 @@ export default function ResultsPage() {
   const cfg = DECISION_CONFIG[decision];
   const Icon = DECISION_ICON[decision];
 
-  const scoreArc = Math.round((result.score / 100) * 251.2);
+  const ruleSignals = result.signals.filter(s => (s.source ?? "rule") === "rule");
+  const aiSignals = result.signals.filter(s => s.source === "ai");
 
   return (
     <div className="max-w-2xl mx-auto space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
@@ -68,24 +170,14 @@ export default function ResultsPage() {
       <Card className={`border-2 ${cfg.borderClass} ${cfg.bgClass}`} data-testid="card-result">
         <CardContent className="pt-8 pb-8">
           <div className="flex flex-col items-center gap-6">
-            {/* Circular score gauge */}
             <div className="relative w-40 h-40" data-testid="score-gauge">
               <svg className="w-40 h-40 -rotate-90" viewBox="0 0 90 90">
+                <circle cx="45" cy="45" r="40" fill="none" stroke="currentColor" strokeWidth="6" className="text-muted/30" />
                 <circle
                   cx="45" cy="45" r="40"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="6"
-                  className="text-muted/30"
-                />
-                <circle
-                  cx="45" cy="45" r="40"
-                  fill="none"
-                  strokeWidth="6"
-                  strokeLinecap="round"
+                  fill="none" strokeWidth="6" strokeLinecap="round"
                   strokeDasharray={`${(result.score / 100) * 251.3} 251.3`}
-                  className={cfg.textClass}
-                  stroke="currentColor"
+                  className={cfg.textClass} stroke="currentColor"
                   style={{ transition: "stroke-dasharray 0.8s ease" }}
                 />
               </svg>
@@ -97,7 +189,6 @@ export default function ResultsPage() {
               </div>
             </div>
 
-            {/* Decision badge */}
             <div className="flex flex-col items-center gap-3">
               <div className={`inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full border font-bold text-lg tracking-wide ${cfg.badgeClass}`} data-testid="badge-decision">
                 <Icon className="h-5 w-5" />
@@ -106,7 +197,6 @@ export default function ResultsPage() {
               <p className="text-xs text-muted-foreground">Score range for this decision: {cfg.scoreRange}</p>
             </div>
 
-            {/* Explanation */}
             <div className={`w-full p-4 rounded-lg border ${cfg.borderClass} ${cfg.bgClass}`}>
               <p className="text-sm text-foreground leading-relaxed" data-testid="text-explanation">
                 {result.explanation}
@@ -116,7 +206,7 @@ export default function ResultsPage() {
         </CardContent>
       </Card>
 
-      {/* Risk Signals */}
+      {/* Risk Signals — split by source */}
       <Card className="border-border">
         <CardHeader className="pb-3">
           <CardTitle className="text-sm font-semibold uppercase tracking-widest text-muted-foreground flex items-center gap-2">
@@ -135,28 +225,27 @@ export default function ResultsPage() {
               No risk signals detected. This submission passed all checks.
             </div>
           ) : (
-            <ul className="space-y-2.5" data-testid="list-signals">
-              {result.signals.map((signal, idx) => (
-                <li
-                  key={idx}
-                  className="flex items-start justify-between gap-3 p-3 rounded-md bg-muted/20 border border-border/50 animate-in fade-in slide-in-from-left-2"
-                  style={{ animationDelay: `${idx * 75}ms`, animationFillMode: "backwards" }}
-                  data-testid={`signal-item-${idx}`}
-                >
-                  <div className="space-y-0.5 min-w-0">
-                    <p className="text-sm font-medium leading-snug">{signal.label}</p>
-                    <p className="text-xs text-muted-foreground font-mono">{signal.code}</p>
-                  </div>
-                  <Badge
-                    variant="outline"
-                    className={`shrink-0 text-[10px] uppercase font-bold px-2 py-0.5 ${SEVERITY_CLASS[signal.severity] ?? SEVERITY_CLASS.low}`}
-                    data-testid={`badge-severity-${idx}`}
-                  >
-                    {signal.severity}
-                  </Badge>
-                </li>
-              ))}
-            </ul>
+            <div className="space-y-6" data-testid="list-signals">
+              <SignalGroup
+                title="Pre-check Rules"
+                description="deterministic pattern matching"
+                icon={ListChecks}
+                iconClass="text-sky-400"
+                signals={ruleSignals}
+                startIdx={0}
+                emptyText="No rule-based signals detected."
+              />
+              <div className="border-t border-border" />
+              <SignalGroup
+                title="AI Detected"
+                description="semantic &amp; behavioral inference"
+                icon={Cpu}
+                iconClass="text-violet-400"
+                signals={aiSignals}
+                startIdx={ruleSignals.length}
+                emptyText="No AI-detected signals for this submission."
+              />
+            </div>
           )}
         </CardContent>
       </Card>
@@ -185,10 +274,7 @@ export default function ResultsPage() {
       <div className="pb-4">
         <Button
           className="w-full"
-          onClick={() => {
-            resultStore.clear();
-            setLocation("/");
-          }}
+          onClick={() => { resultStore.clear(); setLocation("/"); }}
           data-testid="button-screen-another"
         >
           Screen Another Registration

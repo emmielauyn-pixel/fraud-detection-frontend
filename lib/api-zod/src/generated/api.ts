@@ -54,6 +54,11 @@ export const VerifyRegistrationResponse = zod.object({
       code: zod.string(),
       label: zod.string(),
       severity: zod.enum(["low", "medium", "high"]),
+      source: zod
+        .enum(["rule", "ai"])
+        .describe(
+          "Whether the signal was produced by a deterministic rule check or an AI model inference",
+        ),
     }),
   ),
 });
@@ -91,6 +96,11 @@ export const ListSubmissionsResponseItem = zod.object({
       code: zod.string(),
       label: zod.string(),
       severity: zod.enum(["low", "medium", "high"]),
+      source: zod
+        .enum(["rule", "ai"])
+        .describe(
+          "Whether the signal was produced by a deterministic rule check or an AI model inference",
+        ),
     }),
   ),
   createdAt: zod.string(),
@@ -133,6 +143,11 @@ export const GetSubmissionResponse = zod.object({
       code: zod.string(),
       label: zod.string(),
       severity: zod.enum(["low", "medium", "high"]),
+      source: zod
+        .enum(["rule", "ai"])
+        .describe(
+          "Whether the signal was produced by a deterministic rule check or an AI model inference",
+        ),
     }),
   ),
   createdAt: zod.string(),

@@ -12,6 +12,7 @@ export * from "./healthStatus";
 export * from "./registrationSubmission";
 export * from "./riskSignal";
 export * from "./riskSignalSeverity";
+export * from "./riskSignalSource";
 export * from "./submissionRecord";
 export * from "./submissionRecordDecision";
 export * from "./verificationResult";

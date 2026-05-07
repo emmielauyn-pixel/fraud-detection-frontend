@@ -176,10 +176,15 @@ components:
         severity:
           type: string
           enum: [low, medium, high]
+        source:
+          type: string
+          enum: [rule, ai]
+          description: Whether the signal was produced by a deterministic rule check or an AI model inference
       required:
         - code
         - label
         - severity
+        - source
 
     VerificationResult:
       type: object

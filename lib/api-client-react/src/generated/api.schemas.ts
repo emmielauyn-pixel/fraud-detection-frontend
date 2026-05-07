@@ -38,10 +38,23 @@ export const RiskSignalSeverity = {
   high: "high",
 } as const;
 
+/**
+ * Whether the signal was produced by a deterministic rule check or an AI model inference
+ */
+export type RiskSignalSource =
+  (typeof RiskSignalSource)[keyof typeof RiskSignalSource];
+
+export const RiskSignalSource = {
+  rule: "rule",
+  ai: "ai",
+} as const;
+
 export interface RiskSignal {
   code: string;
   label: string;
   severity: RiskSignalSeverity;
+  /** Whether the signal was produced by a deterministic rule check or an AI model inference */
+  source: RiskSignalSource;
 }
 
 export type VerificationResultDecision =

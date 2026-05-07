@@ -6,9 +6,12 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { RiskSignalSeverity } from "./riskSignalSeverity";
+import type { RiskSignalSource } from "./riskSignalSource";
 
 export interface RiskSignal {
   code: string;
   label: string;
   severity: RiskSignalSeverity;
+  /** Whether the signal was produced by a deterministic rule check or an AI model inference */
+  source: RiskSignalSource;
 }
