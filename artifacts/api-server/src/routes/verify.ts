@@ -53,6 +53,9 @@ router.get("/submissions", async (req, res): Promise<void> => {
   const rows = await db.select().from(submissionsTable).orderBy(desc(submissionsTable.createdAt));
   res.json(ListSubmissionsResponse.parse(rows.map(r => ({
     ...r,
+    phone: r.phone ?? undefined,
+    company: r.company ?? undefined,
+    jobTitle: r.jobTitle ?? undefined,
     createdAt: r.createdAt.toISOString(),
     signals: (r.signals as Array<Record<string, unknown>>).map(s => ({
       source: "rule",
@@ -80,6 +83,9 @@ router.get("/submissions/:id", async (req, res): Promise<void> => {
 
   res.json(GetSubmissionResponse.parse({
     ...row,
+    phone: row.phone ?? undefined,
+    company: row.company ?? undefined,
+    jobTitle: row.jobTitle ?? undefined,
     createdAt: row.createdAt.toISOString(),
     signals: (row.signals as Array<Record<string, unknown>>).map(s => ({ source: "rule", ...s })),
   }));
