@@ -11,6 +11,20 @@ function getEmailDomain(email: string): string {
   return email.split("@")[1]?.toLowerCase() ?? "";
 }
 
+function norm(sub: unknown) {
+  const s = sub as Record<string, unknown>;
+  return {
+    id: s.id as number,
+    name: (s.name as string) ?? "",
+    email: (s.email as string) ?? "",
+    company: (s.company as string | undefined),
+    jobTitle: ((s.job_title ?? s.jobTitle) as string | undefined),
+    score: (s.score as number) ?? 0,
+    decision: ((s.label ?? s.decision) as string) ?? "",
+    submittedAt: ((s.created_at ?? s.submittedAt) as string | undefined),
+  };
+}
+
 export default function HistoryPage() {
   const { data: submissions, isLoading, isError, error } = useListSubmissions();
 
@@ -75,15 +89,21 @@ export default function HistoryPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {submissions.map((sub) => {
-                  const decision = sub.decision as Decision;
-                  const cfg = DECISION_CONFIG[decision] ?? getScoreConfig(sub.score);
+                {submissions.map((raw) => {
+                  const sub = norm(raw);
+                  const cfg = DECISION_CONFIG[sub.decision as Decision] ?? getScoreConfig(sub.score);
                   const domain = getEmailDomain(sub.email);
-                  const name = sub.name.trim().toLowerCase();
+                  const nameLower = sub.name.trim().toLowerCase();
 
                   const isRepeatedDomain = (domainCounts.get(domain) ?? 0) > 1;
-                  const isRepeatedName = (nameCounts.get(name) ?? 0) > 1;
+                  const isRepeatedName = (nameCounts.get(nameLower) ?? 0) > 1;
                   const hasPattern = isRepeatedDomain || isRepeatedName;
+
+                  const dateStr = (() => {
+                    if (!sub.submittedAt) return "—";
+                    const d = new Date(sub.submittedAt);
+                    return isNaN(d.getTime()) ? sub.submittedAt : format(d, "MMM d, yyyy HH:mm");
+                  })();
 
                   return (
                     <TableRow
@@ -99,7 +119,7 @@ export default function HistoryPage() {
                         #{sub.id.toString().padStart(4, "0")}
                       </TableCell>
                       <TableCell className="whitespace-nowrap text-sm">
-                        {(() => { const d = new Date(sub.submittedAt); return isNaN(d.getTime()) ? sub.submittedAt ?? "—" : format(d, "MMM d, yyyy HH:mm"); })()}
+                        {dateStr}
                       </TableCell>
                       <TableCell>
                         <div className="flex flex-wrap items-center gap-1.5">
