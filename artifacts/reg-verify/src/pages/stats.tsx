@@ -1,9 +1,22 @@
-import { useGetVerificationStats } from "@workspace/api-client-react";
+import { useMemo } from "react";
+import { useListSubmissions } from "@workspace/api-client-react";
 import { Loader2, Activity, ShieldCheck, ShieldAlert, ShieldBan, Users, WifiOff } from "lucide-react";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 
 export default function StatsPage() {
-  const { data: stats, isLoading, isError, error } = useGetVerificationStats();
+  const { data: submissions, isLoading, isError, error } = useListSubmissions();
+
+  const stats = useMemo(() => {
+    if (!submissions || submissions.length === 0) return null;
+    const total = submissions.length;
+    const scoreSum = submissions.reduce((sum, s) => sum + (s.score ?? 0), 0);
+    const averageScore = scoreSum / total;
+    const approved = submissions.filter(s => (s.score ?? 0) < 30).length;
+    const review = submissions.filter(s => (s.score ?? 0) >= 30 && (s.score ?? 0) < 65).length;
+    const rejected = submissions.filter(s => (s.score ?? 0) >= 65).length;
+    const highRiskCount = rejected;
+    return { total, averageScore, approved, review, rejected, highRiskCount };
+  }, [submissions]);
 
   if (isLoading) {
     return (
@@ -32,7 +45,13 @@ export default function StatsPage() {
     );
   }
 
-  if (!stats) return null;
+  if (!stats) {
+    return (
+      <div className="flex h-[50vh] items-center justify-center">
+        <p className="text-muted-foreground text-sm">No submissions yet. Run a verification to see stats here.</p>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -51,7 +70,7 @@ export default function StatsPage() {
             <div className="text-3xl font-bold">{stats.total}</div>
           </CardContent>
         </Card>
-        
+
         <Card className="border-border bg-card">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">Average Risk Score</CardTitle>
