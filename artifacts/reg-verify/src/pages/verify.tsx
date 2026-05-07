@@ -33,14 +33,14 @@ export default function VerifyPage() {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      name: "Jordan Lee",
-      email: "jordan.lee@gmail.com",
-      phone: "+1 555 0192",
-      company: "Acme Dynamics Ltd",
-      jobTitle: "Manager",
+      name: "",
+      email: "",
+      phone: "",
+      company: "",
+      jobTitle: "",
       customAnswers: [
-        { question: "How did you hear about us?", answer: "Online." },
-        { question: "What is your primary reason for registering?", answer: "Business." }
+        { question: "How did you hear about us?", answer: "" },
+        { question: "What is your primary reason for registering?", answer: "" }
       ]
     }
   });
