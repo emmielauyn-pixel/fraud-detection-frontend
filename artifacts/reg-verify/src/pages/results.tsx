@@ -62,6 +62,12 @@ const FIELD_LABELS: Record<string, string> = {
   submittedAt: "Submission Timestamp",
 };
 
+function getScoreConfidence(score: number): { label: string; badgeClass: string } {
+  if (score < 20 || score > 75) return { label: "High Confidence", badgeClass: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30" };
+  if ((score >= 40 && score <= 60)) return { label: "Low Confidence", badgeClass: "bg-red-500/15 text-red-400 border-red-500/30" };
+  return { label: "Medium Confidence", badgeClass: "bg-yellow-500/15 text-yellow-400 border-yellow-500/30" };
+}
+
 function getConfidence(score: number, signals: RiskSignal[]): { label: string; color: string } {
   const BOUNDARIES = [15, 30, 50, 65, 85];
   const nearBoundary = BOUNDARIES.some(b => Math.abs(score - b) <= 4);
@@ -285,6 +291,7 @@ export default function ResultsPage() {
 
   const ruleSignals = result.signals.filter((s: RiskSignal) => (s.source ?? "rule") === "rule");
   const aiSignals = result.signals.filter((s: RiskSignal) => s.source === "ai");
+  const scoreConfidence = getScoreConfidence(result.score);
 
   const showManualReviewBanner =
     (result.score >= 26 && result.score <= 50) ||
@@ -320,6 +327,13 @@ export default function ResultsPage() {
               <div className="absolute inset-0 flex flex-col items-center justify-center">
                 <span className={`text-5xl font-bold tabular-nums tracking-tighter ${cfg.textClass}`} data-testid="text-score">{result.score}</span>
                 <span className="text-xs text-muted-foreground font-medium mt-1">/ 100</span>
+                <Badge
+                  variant="outline"
+                  className={`mt-2 text-[9px] font-bold uppercase tracking-wide px-2 py-0.5 ${scoreConfidence.badgeClass}`}
+                  data-testid="badge-score-confidence"
+                >
+                  {scoreConfidence.label}
+                </Badge>
               </div>
             </div>
 
