@@ -40,10 +40,7 @@ export default function VerifyPage() {
       company: "",
       jobTitle: "",
       profileUrl: "",
-      customAnswers: [
-        { question: "How did you hear about us?", answer: "" },
-        { question: "What is your primary reason for registering?", answer: "" }
-      ]
+      customAnswers: []
     }
   });
 
