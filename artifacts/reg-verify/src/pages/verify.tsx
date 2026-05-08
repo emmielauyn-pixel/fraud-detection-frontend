@@ -217,45 +217,61 @@ export default function VerifyPage() {
                   </Button>
                 </div>
                 {fields.map((field, index) => (
-                  <div key={field.id} className="p-4 border border-border rounded-md bg-muted/20 relative group" data-testid={`card-question-${index}`}>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => remove(index)}
-                      className="absolute top-2 right-2 h-8 w-8 text-muted-foreground hover:text-destructive opacity-0 group-hover:opacity-100 transition-opacity"
-                      data-testid={`button-remove-question-${index}`}
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
-                    <div className="space-y-4 pt-2">
-                      <FormField
-                        control={form.control}
-                        name={`customAnswers.${index}.question`}
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel className="text-xs">Question</FormLabel>
-                            <FormControl>
-                              <Input {...field} className="bg-background" data-testid={`input-question-${index}`} />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      <FormField
-                        control={form.control}
-                        name={`customAnswers.${index}.answer`}
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel className="text-xs">Answer</FormLabel>
-                            <FormControl>
-                              <Textarea {...field} className="min-h-[80px] bg-background" data-testid={`input-answer-${index}`} />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                    </div>
+                  <div key={field.id} className="border border-border rounded-md bg-muted/10 overflow-hidden group" data-testid={`card-question-${index}`}>
+                    {/* Question — editable inline label */}
+                    <FormField
+                      control={form.control}
+                      name={`customAnswers.${index}.question`}
+                      render={({ field }) => (
+                        <FormItem className="m-0">
+                          <FormControl>
+                            <div className="flex items-center gap-2 px-3 pt-3 pb-1">
+                              <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground select-none shrink-0">Q</span>
+                              <input
+                                {...field}
+                                placeholder="Type your question here…"
+                                className="flex-1 bg-transparent text-sm font-medium text-foreground placeholder:text-muted-foreground/50 outline-none border-none focus:ring-0 min-w-0"
+                                data-testid={`input-question-${index}`}
+                              />
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                onClick={() => remove(index)}
+                                className="h-6 w-6 shrink-0 text-muted-foreground/40 hover:text-destructive opacity-0 group-hover:opacity-100 transition-opacity"
+                                data-testid={`button-remove-question-${index}`}
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                              </Button>
+                            </div>
+                          </FormControl>
+                          <FormMessage className="px-3 pb-1 text-xs" />
+                        </FormItem>
+                      )}
+                    />
+                    {/* Divider */}
+                    <div className="mx-3 border-t border-border/50" />
+                    {/* Answer */}
+                    <FormField
+                      control={form.control}
+                      name={`customAnswers.${index}.answer`}
+                      render={({ field }) => (
+                        <FormItem className="m-0">
+                          <FormControl>
+                            <div className="flex items-start gap-2 px-3 pt-2 pb-3">
+                              <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground select-none shrink-0 mt-1.5">A</span>
+                              <Textarea
+                                {...field}
+                                placeholder="Type the answer here…"
+                                className="flex-1 min-h-[72px] bg-transparent border-none shadow-none resize-none p-0 text-sm text-foreground placeholder:text-muted-foreground/50 focus-visible:ring-0"
+                                data-testid={`input-answer-${index}`}
+                              />
+                            </div>
+                          </FormControl>
+                          <FormMessage className="px-3 pb-2 text-xs" />
+                        </FormItem>
+                      )}
+                    />
                   </div>
                 ))}
               </div>
