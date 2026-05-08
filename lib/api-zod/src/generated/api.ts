@@ -36,6 +36,10 @@ export const VerifyRegistrationBody = zod.object({
     .string()
     .optional()
     .describe("Optional — may be absent if not collected during registration"),
+  profileUrl: zod
+    .string()
+    .optional()
+    .describe("Optional professional profile URL (e.g. LinkedIn, GitHub)"),
   customAnswers: zod.array(
     zod.object({
       question: zod.string(),

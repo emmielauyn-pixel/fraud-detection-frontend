@@ -27,6 +27,7 @@ router.post("/verify", async (req, res): Promise<void> => {
     phone: input.phone,
     company: input.company,
     jobTitle: input.jobTitle,
+    profileUrl: input.profileUrl,
     customAnswers: input.customAnswers,
     submittedAt: input.submittedAt,
   });

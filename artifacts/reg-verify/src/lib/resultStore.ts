@@ -1,4 +1,4 @@
-import type { VerificationResult } from "@workspace/api-client-react/src/generated/api.schemas";
+import type { VerificationResult } from "@workspace/api-client-react";
 
 export interface SubmissionInput {
   name: string;

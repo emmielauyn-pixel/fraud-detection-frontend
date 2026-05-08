@@ -16,6 +16,8 @@ export interface RegistrationSubmission {
   company?: string;
   /** Optional — may be absent if not collected during registration */
   jobTitle?: string;
+  /** Optional professional profile URL (e.g. LinkedIn, GitHub) */
+  profileUrl?: string;
   customAnswers: CustomAnswer[];
   /** ISO 8601 timestamp of when the form was submitted */
   submittedAt: string;

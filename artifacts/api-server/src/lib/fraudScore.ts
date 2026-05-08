@@ -37,6 +37,20 @@ const GENERIC_JOB_TITLES = [
   "test", "n/a", "na", "none", "null", "undefined", "job title",
 ];
 
+const KNOWN_PROFILE_PATTERNS = [
+  /^https?:\/\/(www\.)?linkedin\.com\/in\//i,
+  /^https?:\/\/(www\.)?github\.com\/[^/]+\/?$/i,
+  /^https?:\/\/(www\.)?gitlab\.com\/[^/]+\/?$/i,
+  /^https?:\/\/(www\.)?twitter\.com\/[^/]+\/?$/i,
+  /^https?:\/\/(www\.)?x\.com\/[^/]+\/?$/i,
+  /^https?:\/\/(www\.)?behance\.net\/[^/]+\/?$/i,
+  /^https?:\/\/(www\.)?dribbble\.com\/[^/]+\/?$/i,
+  /^https?:\/\/(www\.)?medium\.com\/@?[^/]+\/?$/i,
+  /^https?:\/\/(www\.)?stackoverflow\.com\/users\//i,
+  /^https?:\/\/(www\.)?angel\.co\/u\//i,
+  /^https?:\/\/(www\.)?wellfound\.com\/u\//i,
+];
+
 const SUSPICIOUS_NAME_PATTERNS = [
   /^(test|fake|dummy|admin|user|sample|asdf|qwerty)\s/i,
   /^\d+/,
@@ -92,6 +106,16 @@ function hasConsistentDomain(email: string, company: string): boolean {
   return companyWords.some(word => domain.includes(word));
 }
 
+function checkProfileUrl(url?: string | null): "missing" | "valid" | "suspicious" {
+  if (!url || url.trim().length === 0) return "missing";
+  try {
+    new URL(url.trim());
+  } catch {
+    return "suspicious";
+  }
+  return KNOWN_PROFILE_PATTERNS.some(p => p.test(url.trim())) ? "valid" : "suspicious";
+}
+
 function isLikelyFutureTimestamp(submittedAt: string): boolean {
   return new Date(submittedAt).getTime() > Date.now() + 60_000;
 }
@@ -144,6 +168,7 @@ export function assessFraudRisk(input: {
   phone?: string | null;
   company?: string | null;
   jobTitle?: string | null;
+  profileUrl?: string | null;
   customAnswers: CustomAnswer[];
   submittedAt: string;
 }): FraudAssessment {
@@ -201,6 +226,15 @@ export function assessFraudRisk(input: {
       signals.push({ code: "GENERIC_JOB_TITLE", label: "Job title appears generic or placeholder", severity: "low", source: "rule" });
       score += 8;
     }
+  }
+
+  const profileStatus = checkProfileUrl(input.profileUrl);
+  if (profileStatus === "missing") {
+    signals.push({ code: "MISSING_PROFILE_URL", label: "No professional profile provided", severity: "low", source: "rule" });
+    score += 5;
+  } else if (profileStatus === "suspicious") {
+    signals.push({ code: "SUSPICIOUS_PROFILE_URL", label: "Profile URL does not match known professional network patterns", severity: "medium", source: "rule" });
+    score += 12;
   }
 
   if (hasEmptyAnswers(input.customAnswers)) {

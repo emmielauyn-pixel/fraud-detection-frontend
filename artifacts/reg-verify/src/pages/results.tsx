@@ -12,7 +12,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { resultStore, type SubmissionInput } from "@/lib/resultStore";
 import { DECISION_CONFIG, getScoreConfig, type Decision } from "@/lib/decisionConfig";
-import type { VerificationResult, RiskSignal } from "@workspace/api-client-react/src/generated/api.schemas";
+import type { VerificationResult, RiskSignal } from "@workspace/api-client-react";
 
 const DECISION_ICON: Record<Decision, typeof ShieldCheck> = {
   approve: ShieldCheck,

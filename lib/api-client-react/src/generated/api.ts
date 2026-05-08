@@ -39,7 +39,7 @@ type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
  * @summary Health check
  */
 export const getHealthCheckUrl = () => {
-  return `/health`;
+  return `/api/healthz`;
 };
 
 export const healthCheck = async (
@@ -52,7 +52,7 @@ export const healthCheck = async (
 };
 
 export const getHealthCheckQueryKey = () => {
-  return [`/health`] as const;
+  return [`/api/healthz`] as const;
 };
 
 export const getHealthCheckQueryOptions = <
@@ -115,7 +115,7 @@ export function useHealthCheck<
  * @summary Verify a registration submission for fraud risk
  */
 export const getVerifyRegistrationUrl = () => {
-  return `/evaluate`;
+  return `/api/verify`;
 };
 
 export const verifyRegistration = async (
@@ -202,7 +202,7 @@ export const useVerifyRegistration = <
  * @summary List all past registration submissions
  */
 export const getListSubmissionsUrl = () => {
-  return `/history`;
+  return `/api/submissions`;
 };
 
 export const listSubmissions = async (
@@ -215,7 +215,7 @@ export const listSubmissions = async (
 };
 
 export const getListSubmissionsQueryKey = () => {
-  return [`/history`] as const;
+  return [`/api/submissions`] as const;
 };
 
 export const getListSubmissionsQueryOptions = <

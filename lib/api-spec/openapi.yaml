@@ -153,6 +153,9 @@ components:
         jobTitle:
           type: string
           description: Optional — may be absent if not collected during registration
+        profileUrl:
+          type: string
+          description: Optional professional profile URL (e.g. LinkedIn, GitHub)
         customAnswers:
           type: array
           items:
