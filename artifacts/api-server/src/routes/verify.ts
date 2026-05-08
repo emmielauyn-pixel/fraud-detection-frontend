@@ -46,8 +46,14 @@ router.post("/verify", async (req, res): Promise<void> => {
     signals: assessment.signals,
   });
 
-  req.log.info({ score: assessment.score, decision: assessment.decision }, "Registration verified");
-  res.json(VerifyRegistrationResponse.parse(assessment));
+  const [{ cnt }] = await db
+    .select({ cnt: count() })
+    .from(submissionsTable)
+    .where(eq(submissionsTable.email, input.email));
+  const repeatCount = Number(cnt);
+
+  req.log.info({ score: assessment.score, decision: assessment.decision, repeatCount }, "Registration verified");
+  res.json(VerifyRegistrationResponse.parse({ ...assessment, repeatCount }));
 });
 
 router.get("/submissions", async (req, res): Promise<void> => {

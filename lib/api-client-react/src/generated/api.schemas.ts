@@ -80,6 +80,8 @@ export interface VerificationResult {
   decision: VerificationResultDecision;
   explanation: string;
   signals: RiskSignal[];
+  /** Total number of submissions in history with the same email address (includes current) */
+  repeatCount?: number;
 }
 
 export type SubmissionRecordDecision =

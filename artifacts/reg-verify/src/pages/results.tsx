@@ -311,6 +311,30 @@ export default function ResultsPage() {
         <h1 className="text-2xl font-bold tracking-tight">Verification Result</h1>
       </div>
 
+      {/* Repeat Registrant Banner */}
+      {(result.repeatCount ?? 0) > 3 && (
+        <div
+          className={`flex items-start gap-3 rounded-lg border px-4 py-3 animate-in fade-in slide-in-from-top-2 duration-300 ${
+            (result.repeatCount ?? 0) >= 10
+              ? "bg-red-500/10 border-red-500/30 text-red-300"
+              : "bg-amber-500/10 border-amber-500/30 text-amber-300"
+          }`}
+          data-testid="banner-repeat-registrant"
+        >
+          <AlertTriangle className={`h-4 w-4 mt-0.5 shrink-0 ${(result.repeatCount ?? 0) >= 10 ? "text-red-400" : "text-amber-400"}`} />
+          <div>
+            <p className="text-sm font-bold leading-snug">
+              Repeat Registrant — This identity has appeared {result.repeatCount} time{result.repeatCount !== 1 ? "s" : ""} in history
+            </p>
+            <p className="text-xs mt-0.5 opacity-80">
+              {(result.repeatCount ?? 0) >= 10
+                ? "High-frequency re-registration detected. Escalate for immediate review."
+                : "Multiple prior submissions found with this email address. Manual verification recommended."}
+            </p>
+          </div>
+        </div>
+      )}
+
       {/* Score + Decision Hero */}
       <Card className={`border-2 ${cfg.borderClass} ${cfg.bgClass}`} data-testid="card-result">
         <CardContent className="pt-8 pb-8">

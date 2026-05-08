@@ -76,6 +76,12 @@ export const VerifyRegistrationResponse = zod.object({
         ),
     }),
   ),
+  repeatCount: zod
+    .number()
+    .optional()
+    .describe(
+      "Total number of submissions in history with the same email address (includes current)",
+    ),
 });
 
 /**

@@ -204,6 +204,9 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/RiskSignal"
+        repeatCount:
+          type: integer
+          description: Total number of submissions in history with the same email address (includes current)
       required:
         - score
         - decision

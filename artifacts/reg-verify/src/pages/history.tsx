@@ -438,6 +438,7 @@ export default function HistoryPage() {
                   <TableHead>Date</TableHead>
                   <TableHead>Applicant</TableHead>
                   <TableHead>Company</TableHead>
+                  <TableHead className="text-center w-[100px]">Prior Visits</TableHead>
                   <TableHead className="text-right">Score</TableHead>
                   <TableHead className="w-[140px]">Decision</TableHead>
                 </TableRow>
@@ -509,6 +510,22 @@ export default function HistoryPage() {
                           {companyCount > 1 && <PatternBadge label="Company" count={companyCount} />}
                         </div>
                         <div className="text-xs text-muted-foreground">{sub.jobTitle}</div>
+                      </TableCell>
+
+                      <TableCell className="text-center">
+                        {emailCount > 1 ? (
+                          <span className={`inline-flex items-center justify-center font-mono font-bold text-sm rounded-full w-7 h-7 border ${
+                            emailCount - 1 >= 10
+                              ? "border-red-500/40 text-red-400 bg-red-500/10"
+                              : emailCount - 1 >= 3
+                              ? "border-amber-500/40 text-amber-400 bg-amber-500/10"
+                              : "border-border text-muted-foreground bg-muted/30"
+                          }`}>
+                            {emailCount - 1}
+                          </span>
+                        ) : (
+                          <span className="text-xs text-muted-foreground/40">—</span>
+                        )}
                       </TableCell>
 
                       <TableCell className="text-right">
